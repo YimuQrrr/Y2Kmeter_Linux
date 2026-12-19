@@ -621,6 +621,19 @@ if (APPLE AND NOT EXISTS "${Y2KM_PROJECTM_BIN_MACOS}/libprojectM-4.dylib")
                       "参考：cmake -S <projectm-src> -B <build> -DBUILD_SHARED_LIBS=ON -DCMAKE_OSX_ARCHITECTURES='x86_64;arm64' && cmake --install <build> --prefix <install>")
 endif()
 
+# Linux intentionally treats projectM as an optional runtime dependency.  The
+# main application remains usable when libprojectM is unavailable and the
+# Milkdrop module presents its built-in fallback panel.
+if (UNIX AND NOT APPLE AND NOT WIN32)
+  set(Y2KM_PROJECTM_BIN_LINUX "${Y2KM_PROJECTM_DIR}/bin/linux")
+  if (EXISTS "${Y2KM_PROJECTM_BIN_LINUX}/libprojectM-4.so")
+    set(Y2KM_PROJECTM_LINUX_AVAILABLE TRUE)
+  else()
+    set(Y2KM_PROJECTM_LINUX_AVAILABLE FALSE)
+    message(STATUS "Y2Kmeter: libprojectM-4.so not found; Milkdrop will use its fallback UI")
+  endif()
+endif()
+
 set(Y2KM_COMMON_COMPILE_DEFS
     JUCE_VST3_CAN_REPLACE_VST2=0
     # 关闭 JUCE 内置的 ARA / LV2 宿主集成。
@@ -1025,6 +1038,11 @@ set(Y2KM_COMMON_LINK_LIBS
 
 target_link_libraries(Y2Kmeter PRIVATE ${Y2KM_COMMON_LINK_LIBS})
 target_link_libraries(Y2Kmeter_milkdrop PRIVATE ${Y2KM_COMMON_LINK_LIBS})
+
+if (UNIX AND NOT APPLE)
+  target_link_libraries(Y2Kmeter PRIVATE ${CMAKE_DL_LIBS})
+  target_link_libraries(Y2Kmeter_milkdrop PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 # Windows 下 WASAPI Loopback 采集（source/standalone/WasapiLoopbackCapture.cpp）所需系统库：
 #   · ole32 / uuid —— CoCreateInstance / IID_IMMDeviceEnumerator 等 COM 符号
@@ -1710,6 +1728,26 @@ if (WIN32 AND TARGET Y2Kmeter_VST3)
 
   # 预设/纹理不再随 VST3 部署到系统目录；改为集中存放在
   # {userappdata}\Y2Kmeter\，由安装包一次性解压，Standalone 和 VST3 共享。
+endif()
+
+# ==========================================================
+# Linux installation layout (used by the AppImage workflow)
+# ==========================================================
+if (UNIX AND NOT APPLE AND TARGET Y2Kmeter_Standalone)
+  include(GNUInstallDirs)
+  install(TARGETS Y2Kmeter_Standalone
+          RUNTIME DESTINATION bin
+          BUNDLE  DESTINATION bin)
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+          DESTINATION .
+          PATTERN "*.mp3" EXCLUDE)
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/ttf"
+          DESTINATION .)
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/i18n"
+          DESTINATION .)
+  if (EXISTS "${Y2KM_PROJECTM_BIN_LINUX}/libprojectM-4.so")
+    install(FILES "${Y2KM_PROJECTM_BIN_LINUX}/libprojectM-4.so" DESTINATION lib)
+  endif()
 endif()
 
 # Milkdrop-only VST3 系统部署：projectM DLL 同步到系统 VST3 目录。

@@ -17,7 +17,7 @@
  #define WIN32_LEAN_AND_MEAN
  #define NOMINMAX
  #include <windows.h>
-#elif defined (__APPLE__)
+#elif defined (__APPLE__) || defined (__linux__)
  #include <dlfcn.h>
 #endif
 
@@ -231,6 +231,28 @@ static juce::File locateProjectMDylib()
 }
 #endif
 
+#if defined (__linux__)
+static juce::File locateProjectMSo()
+{
+    juce::StringArray candidates;
+    auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+    const auto exeDir = exe.getParentDirectory();
+    candidates.add (exeDir.getChildFile ("libprojectM-4.so").getFullPathName());
+    candidates.add (exeDir.getChildFile ("libprojectM-4.so.0").getFullPathName());
+    candidates.add (juce::File ("/usr/lib/libprojectM-4.so").getFullPathName());
+    candidates.add (juce::File ("/usr/lib/x86_64-linux-gnu/libprojectM-4.so").getFullPathName());
+    candidates.add (juce::File ("/usr/local/lib/libprojectM-4.so").getFullPathName());
+
+    for (int i = 0; i < 10 && exe.exists(); ++i)
+    {
+        candidates.add (exe.getChildFile ("lib/libprojectM-4.so").getFullPathName());
+        candidates.add (exe.getChildFile ("third_party/projectm/bin/linux/libprojectM-4.so").getFullPathName());
+        exe = exe.getParentDirectory();
+    }
+    return findExistingFile (candidates);
+}
+#endif
+
 Api& Api::instance()
 {
     static Api singleton;
@@ -277,7 +299,7 @@ void Api::unloadLibrary()
         ::FreeLibrary ((HMODULE) glewModule);
         glewModule = nullptr;
     }
-   #elif defined (__APPLE__)
+   #elif defined (__APPLE__) || defined (__linux__)
     if (moduleHandle != nullptr)
     {
         ::dlclose (moduleHandle);
@@ -472,6 +494,20 @@ void Api::loadLibrary()
         Y2K_LOG (juce::String ("[ProjectMApi] loadLibrary OK: dlopen handle=")
                                   + juce::String (moduleHandle != nullptr ? "ok" : "null"));
     }
+   #elif defined (__linux__)
+    auto so = locateProjectMSo();
+    if (! so.existsAsFile())
+    {
+        errorMessage = "Cannot find libprojectM-4.so. Install projectM 4 or place it next to the AppImage executable.";
+        return;
+    }
+    moduleHandle = ::dlopen (so.getFullPathName().toRawUTF8(), RTLD_NOW | RTLD_LOCAL);
+    if (moduleHandle == nullptr)
+    {
+        const char* err = ::dlerror();
+        errorMessage = std::string ("dlopen(libprojectM-4.so) failed: ")
+                     + (err != nullptr ? err : "unknown error");
+    }
    #else
     errorMessage = "libprojectM dynamic loading is not implemented on this platform.";
    #endif
@@ -482,7 +518,7 @@ void* Api::resolveOptional (const char* name)
    #if defined (_WIN32)
     if (moduleHandle == nullptr) return nullptr;
     return (void*) ::GetProcAddress ((HMODULE) moduleHandle, name);
-   #elif defined (__APPLE__)
+   #elif defined (__APPLE__) || defined (__linux__)
     if (moduleHandle == nullptr) return nullptr;
     return ::dlsym (moduleHandle, name);
    #else

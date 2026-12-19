@@ -1,0 +1,64 @@
+name: Linux AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config \
+            libasound2-dev libcurl4-openssl-dev libfreetype6-dev \
+            libgl1-mesa-dev libglu1-mesa-dev libgtk-3-dev \
+            libjack-jackd2-dev libx11-dev libxcomposite-dev libxcursor-dev \
+            libxext-dev libxinerama-dev libxrandr-dev libwebkit2gtk-4.1-dev \
+            patchelf wget
+
+      - name: Configure and build Standalone
+        run: |
+          cmake -S . -B build/linux -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DY2K_ENABLE_LTO=OFF \
+            -DY2K_PGO_MODE=OFF
+          cmake --build build/linux --target Y2Kmeter_Standalone --parallel
+
+      - name: Install into AppDir
+        run: |
+          rm -rf AppDir
+          cmake --install build/linux --prefix "$PWD/AppDir/usr"
+          install -Dm755 packaging/appimage/AppRun AppDir/AppRun
+          install -Dm644 packaging/appimage/Y2Kmeter.desktop AppDir/usr/share/applications/Y2Kmeter.desktop
+          install -Dm644 assets/logo.png AppDir/usr/share/icons/hicolor/256x256/apps/y2kmeter.png
+          ln -sf usr/share/icons/hicolor/256x256/apps/y2kmeter.png AppDir/y2kmeter.png
+
+      - name: Build AppImage
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
+          mv Y2Kmeter*.AppImage Y2Kmeter-Linux-x86_64.AppImage
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Y2Kmeter-Linux-x86_64
+          path: Y2Kmeter-Linux-x86_64.AppImage
+
+      - name: Publish GitHub release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Y2Kmeter-Linux-x86_64.AppImage

@@ -1927,7 +1927,7 @@ juce::File findSupporterDlcSkinByFileName (const juce::String& fileName)
 
 juce::String formatDownloadSizeProgress (juce::int64 bytesDownloaded, juce::int64 totalBytes)
 {
-    bytesDownloaded = juce::jmax<juce::int64> (0, bytesDownloaded);
+    bytesDownloaded = std::max<juce::int64> (0, bytesDownloaded);
 
     auto formatSingle = [] (juce::int64 bytes) -> juce::String
     {
@@ -2359,7 +2359,7 @@ std::vector<MuseumSkinInfo> parseArchiveOrgMetadataJson (const juce::String& jso
         info.downloadUrl           = dlPrefix + encodeArchiveOrgPath (rawName);
         info.screenshotUrl         = primaryThumb;
         info.screenshotFallbackUrl = fallbackThumb;
-        info.fileSizeBytes         = juce::jmax<juce::int64> (0, item->getProperty ("size").toString().trim().getLargeIntValue());
+        info.fileSizeBytes         = std::max<juce::int64> (0, item->getProperty ("size").toString().trim().getLargeIntValue());
         info.nsfw                  = false;
         info.transparentPixels     = 0;
         info.isWmpFreeform         = true;
@@ -2808,7 +2808,7 @@ bool deserializeCatalogCacheJson (const juce::String& jsonText, CatalogCacheEntr
         info.downloadUrl           = obj->getProperty ("downloadUrl").toString().trim();
         info.screenshotUrl         = obj->getProperty ("screenshotUrl").toString().trim();
         info.screenshotFallbackUrl = obj->getProperty ("screenshotFallbackUrl").toString().trim();
-        info.fileSizeBytes         = juce::jmax<juce::int64> (0, readInt64 (obj->getProperty ("fileSizeBytes")));
+        info.fileSizeBytes         = std::max<juce::int64> (0, readInt64 (obj->getProperty ("fileSizeBytes")));
         info.nsfw                  = (bool) obj->getProperty ("nsfw");
         info.transparentPixels     = juce::jmax (0, (int) readInt64 (obj->getProperty ("transparentPixels")));
         info.isWmpFreeform         = (bool) obj->getProperty ("isWmpFreeform");

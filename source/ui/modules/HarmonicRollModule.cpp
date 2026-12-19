@@ -964,7 +964,7 @@ void HarmonicRollModule::updateAnalysis (const AnalyserHub::FrameSnapshot& frame
             else
             {
                 const juce::uint64 delta = frame.oscTotalSamples - lastOscTotal;
-                toTake = (int) juce::jmin<juce::uint64> (delta, (juce::uint64) kBufN);
+                toTake = (int) std::min<juce::uint64> (delta, (juce::uint64) kBufN);
             }
             lastOscTotal = frame.oscTotalSamples;
         }

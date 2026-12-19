@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# Keep bundled projectM and the AppImage's JUCE resources discoverable while
+# allowing users to override projectM with a system installation.
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$HERE/usr/bin/Y2Kmeter_Standalone" "$@"

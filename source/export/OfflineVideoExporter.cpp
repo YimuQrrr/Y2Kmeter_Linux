@@ -719,7 +719,7 @@ bool scanPeaksViaJuceFormatManager (const juce::File& file,
     const double  srcRate     = reader->sampleRate;
     const int     srcCh       = (int) reader->numChannels;
     const int64_t maxSamples  = static_cast<int64_t> (std::llround (srcRate * juce::jmin (maxDurationSec, kMaxExportTrackDurationSec)));
-    const int64_t totalSamps  = juce::jmin (reader->lengthInSamples, maxSamples);
+    const int64_t totalSamps  = std::min<int64_t> ((int64_t) reader->lengthInSamples, maxSamples);
     if (totalSamps <= 0)
         return false;
 

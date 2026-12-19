@@ -270,7 +270,7 @@ juce::File PerformanceCounterSystem::doExportSnapshot(bool resetAfterExport)
 
     const auto now = nowNs();
     const auto start = windowStartNs.load(std::memory_order_relaxed);
-    const auto elapsedNs = juce::jmax<juce::int64>(1, now - start);
+    const auto elapsedNs = std::max<juce::int64> (1, now - start);
     const double windowSec = (double) elapsedNs / 1.0e9;
 
     const auto json = buildJson(now, windowSec);

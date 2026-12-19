@@ -731,7 +731,7 @@ void WaveformModule::onFrame (const AnalyserHub::FrameSnapshot& frame)
         {
             // 环形缓冲只保留最近 snapshotLen 个样本：超出的部分只能丢弃（否则会
             //   落后于实时）。正常帧率下 available 远小于 2048，不会触发。
-            const int numToAppend = (int) juce::jmin<juce::uint64> (available, (juce::uint64) snapshotLen);
+            const int numToAppend = (int) std::min<juce::uint64> (available, (juce::uint64) snapshotLen);
 
             pushHistorySamples (frame.oscL.data(), frame.oscR.data(), snapshotLen, numToAppend);
         }

@@ -1,4 +1,7 @@
 #include "source/system/SystemStats.h"
+#include <fstream>
+#include <sstream>
+#include <unistd.h>
 
 // ==========================================================
 // SystemStats.cpp —— 采集线程 / 历史环形缓冲 / 格式化辅助
@@ -240,15 +243,38 @@ namespace y2k::sys
         return two (hours) + ":" + two (mins) + ":" + two ((int) (total % 60));
     }
 
-   #if ! JUCE_WINDOWS && ! JUCE_MAC
-    // 其它平台：只提供 JUCE 能给的内存总量，其余 N/A
+   #if defined (__linux__) && ! JUCE_WINDOWS && ! JUCE_MAC
+    class LinuxBackend final : public PlatformBackend
+    {
+    public:
+        void sample (Snapshot& s) override
+        {
+            std::ifstream f ("/proc/stat"); std::string tag; unsigned long long u,n,sy,id,io,ir,si,st;
+            if (f >> tag >> u >> n >> sy >> id >> io >> ir >> si >> st)
+            {
+                const auto busy = u+n+sy+ir+si+st, total = busy+id+io;
+                if (lastTotal && total > lastTotal) s.cpuLoad = (float) (100.0 * (busy-lastBusy) / (double) (total-lastTotal));
+                lastBusy = busy; lastTotal = total;
+            }
+            s.numCores = juce::jmax (1, (int) sysconf (_SC_NPROCESSORS_ONLN));
+            std::ifstream mem ("/proc/meminfo"); std::string key, unit; double val, total=0, avail=0;
+            while (mem >> key >> val >> unit) { if (key=="MemTotal:") total=val*1024; if (key=="MemAvailable:") avail=val*1024; }
+            s.ramTotal=total; s.ramUsed=juce::jmax(0.0,total-avail);
+            std::ifstream up ("/proc/uptime"); if (up) up >> s.uptimeSec;
+            s.cpuTempC = readTemp(); s.gpuName = "Linux GPU"; s.osName = juce::SystemStats::getOperatingSystemName();
+        }
+    private:
+        static float readTemp()
+        {
+            for (const auto& z : juce::File ("/sys/class/thermal").findChildFiles (juce::File::findDirectories, false, "thermal_zone*"))
+            { std::ifstream f(z.getChildFile("temp").getFullPathName().toStdString()); long v=0; if(f>>v && v>0) return (float)v/1000.0f; }
+            return std::numeric_limits<float>::quiet_NaN();
+        }
+        unsigned long long lastBusy=0, lastTotal=0;
+    };
     std::unique_ptr<PlatformBackend> createPlatformBackend()
     {
-        struct NullBackend : PlatformBackend
-        {
-            void sample (Snapshot&) override {}
-        };
-        return std::make_unique<NullBackend>();
+        return std::make_unique<LinuxBackend>();
     }
    #endif
 }

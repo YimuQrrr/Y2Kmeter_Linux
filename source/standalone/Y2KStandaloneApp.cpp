@@ -3268,6 +3268,7 @@ private:
                 DBG ("[Y2K] WARNING: input channels is 0 after open — device opened but no audio will flow.");
             }
         }
+        connectPipeWireMonitorToJackInputs();
     }
 
     // 关闭 AudioDeviceManager 的硬件输入（仅清 inputChannels / inputDeviceName，不动输出）
@@ -3452,6 +3453,34 @@ private:
     // 以下方法仅在 non-Windows 平台编译 —— Windows 构建不产生任何符号
     // ======================================================
    #if ! JUCE_WINDOWS
+    void connectPipeWireMonitorToJackInputs()
+    {
+        juce::ChildProcess list;
+        if (! list.start ({ "pw-link", "-o" }))
+            return;
+
+        juce::String left, right;
+        for (const auto& raw : juce::StringArray::fromLines (list.readAllProcessOutput()))
+        {
+            const auto port = raw.trim();
+            if (port.isEmpty() || port.containsIgnoreCase ("Y2Kmeter:"))
+                continue;
+            if (left.isEmpty() && (port.endsWithIgnoreCase ("monitor_FL") || port.endsWithIgnoreCase ("output_FL")))
+                left = port;
+            else if (right.isEmpty() && (port.endsWithIgnoreCase ("monitor_FR") || port.endsWithIgnoreCase ("output_FR")))
+                right = port;
+        }
+
+        auto connect = [] (const juce::String& source, const juce::String& target)
+        {
+            if (source.isEmpty()) return;
+            juce::ChildProcess proc;
+            proc.start ({ "pw-link", source, target });
+        };
+        connect (left, "Y2Kmeter:in1");
+        connect (right, "Y2Kmeter:in2");
+    }
+
     // ----------------------------------------------------
     // 非 Windows 下挑选"虚拟回环输入设备"：常见 BlackHole / Loopback /
     // Soundflower / Monitor / VB-Cable ... 关键词匹配；找不到再启发式
@@ -3560,6 +3589,7 @@ private:
         virtualLoopbackInputActive.store (true, std::memory_order_release);
 
         DBG (juce::String ("[Y2K] Virtual loopback input device = ") + picked);
+        connectPipeWireMonitorToJackInputs();
         return true;
     }
    #endif // ! JUCE_WINDOWS

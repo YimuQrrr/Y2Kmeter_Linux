@@ -84,13 +84,13 @@ Y2Kmeter v2.1.0 起内置完整 **Milkdrop 可视化引擎**：
 
 ### Arch Linux 安装
 
-GitHub Actions 会为 Arch Linux 构建原生包。进入仓库的 **Actions → Arch Linux package**，下载最新的 `y2kmeter-arch-x86_64` artifact，然后安装：
+从项目的 [Releases](https://github.com/YimuQrrr/Y2Kmeter_Linux/releases) 下载最新的 `y2kmeter-3.7.1-1-x86_64.pkg.tar.zst`，然后安装：
 
 ```bash
 sudo pacman -U y2kmeter-3.7.1-1-x86_64.pkg.tar.zst
 ```
 
-原生包直接使用系统的 PipeWire/JACK/ALSA 音频栈。程序入口为：
+原生包直接使用系统的 PipeWire/JACK/ALSA 音频栈。安装后可以从应用启动器打开，或运行：
 
 ```bash
 Y2Kmeter

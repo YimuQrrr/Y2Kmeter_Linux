@@ -496,17 +496,17 @@ void Api::loadLibrary()
     }
    #elif defined (__linux__)
     auto so = locateProjectMSo();
-    if (! so.existsAsFile())
-    {
-        errorMessage = "Cannot find libprojectM-4.so. Install the projectM 4 runtime to enable Milkdrop.";
-        return;
-    }
-    moduleHandle = ::dlopen (so.getFullPathName().toRawUTF8(), RTLD_NOW | RTLD_LOCAL);
+    // Arch packages expose the runtime through the system linker cache. Try
+    // the soname first so symlinked package files and multiarch layouts work.
+    moduleHandle = ::dlopen ("libprojectM-4.so", RTLD_NOW | RTLD_LOCAL);
+    if (moduleHandle == nullptr && so.existsAsFile())
+        moduleHandle = ::dlopen (so.getFullPathName().toRawUTF8(), RTLD_NOW | RTLD_LOCAL);
     if (moduleHandle == nullptr)
     {
         const char* err = ::dlerror();
-        errorMessage = std::string ("dlopen(libprojectM-4.so) failed: ")
-                     + (err != nullptr ? err : "unknown error");
+        errorMessage = std::string ("Cannot load libprojectM-4.so: ")
+                     + (err != nullptr ? err : "not found; install the projectM 4 runtime");
+        return;
     }
    #else
     errorMessage = "libprojectM dynamic loading is not implemented on this platform.";

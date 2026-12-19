@@ -659,6 +659,7 @@ set(Y2KM_COMMON_COMPILE_DEFS
     JUCE_USE_MP3AUDIOFORMAT=1
     # Milkdrop 模块现在使用 libprojectM（native OpenGL）而不是 WebView2；
     # 因此不再启用 JUCE_WEB_BROWSER。如果未来其他模块需要，可以按需重新打开。
+    JUCE_WEB_BROWSER=0
 )
 
 target_compile_definitions(Y2Kmeter PUBLIC ${Y2KM_COMMON_COMPILE_DEFS})
@@ -1008,6 +1009,11 @@ if (APPLE)
   target_sources(Y2Kmeter_milkdrop PRIVATE ${Y2KM_PLUGIN_SOURCES_APPLE})
 endif()
 
+if (UNIX AND NOT APPLE)
+  target_sources(Y2Kmeter PRIVATE source/export/Mp4VideoEncoder_linux.cpp)
+  target_sources(Y2Kmeter_milkdrop PRIVATE source/export/Mp4VideoEncoder_linux.cpp)
+endif()
+
 target_include_directories(Y2Kmeter PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${Y2KM_PROJECTM_INCLUDE}
@@ -1046,8 +1052,16 @@ if (UNIX AND NOT APPLE)
   # explicit here.
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(Y2K_GTK3 REQUIRED IMPORTED_TARGET gtk+-x11-3.0)
+  pkg_check_modules(Y2K_CURL REQUIRED IMPORTED_TARGET libcurl)
+  pkg_check_modules(Y2K_JACK REQUIRED IMPORTED_TARGET jack)
   target_link_libraries(Y2Kmeter PRIVATE PkgConfig::Y2K_GTK3)
   target_link_libraries(Y2Kmeter_milkdrop PRIVATE PkgConfig::Y2K_GTK3)
+  target_link_libraries(Y2Kmeter PRIVATE PkgConfig::Y2K_CURL)
+  target_link_libraries(Y2Kmeter_milkdrop PRIVATE PkgConfig::Y2K_CURL)
+  target_link_libraries(Y2Kmeter PRIVATE PkgConfig::Y2K_JACK)
+  target_link_libraries(Y2Kmeter_milkdrop PRIVATE PkgConfig::Y2K_JACK)
+  target_compile_definitions(Y2Kmeter PRIVATE JUCE_JACK=1)
+  target_compile_definitions(Y2Kmeter_milkdrop PRIVATE JUCE_JACK=1)
   target_link_libraries(Y2Kmeter PRIVATE ${CMAKE_DL_LIBS})
   target_link_libraries(Y2Kmeter_milkdrop PRIVATE ${CMAKE_DL_LIBS})
 endif()

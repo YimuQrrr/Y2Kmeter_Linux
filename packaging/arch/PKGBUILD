@@ -1,0 +1,33 @@
+pkgname=y2kmeter
+pkgver=3.7.1
+pkgrel=1
+pkgdesc='Y2K themed real-time audio meter and visualizer'
+arch=('x86_64')
+url='https://github.com/YimuQrrr/Y2Kmeter_Linux'
+license=('GPL3')
+depends=(
+  'alsa-lib' 'curl' 'freetype2' 'fontconfig' 'mesa' 'libglvnd'
+  'gtk3' 'jack2' 'libx11' 'libxcomposite' 'libxcursor' 'libxext'
+  'libxinerama' 'libxrandr'
+)
+makedepends=('cmake' 'ninja' 'pkgconf' 'git')
+source=("git+https://github.com/YimuQrrr/Y2Kmeter_Linux.git#branch=main")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$srcdir/Y2Kmeter_Linux" -B "$srcdir/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DY2K_ENABLE_LTO=OFF \
+    -DY2K_PGO_MODE=OFF
+  cmake --build "$srcdir/build" --target Y2Kmeter_Standalone --parallel
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+
+  install -Dm644 "$srcdir/Y2Kmeter_Linux/packaging/arch/y2kmeter.desktop" \
+    "$pkgdir/usr/share/applications/y2kmeter.desktop"
+  install -Dm644 "$srcdir/Y2Kmeter_Linux/assets/logo.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/y2kmeter.png"
+}

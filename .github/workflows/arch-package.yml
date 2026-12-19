@@ -1,0 +1,40 @@
+name: Arch Linux package
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-arch-package:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          pacman -Syu --noconfirm --needed \
+            alsa-lib curl freetype2 fontconfig mesa libglvnd gtk3 jack2 \
+            libx11 libxcomposite libxcursor libxext libxinerama libxrandr \
+            cmake ninja pkgconf git
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --syncdeps --noconfirm --cleanbuild"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: y2kmeter-arch-x86_64
+          path: packaging/arch/*.pkg.tar.zst
+
+      - name: Publish GitHub release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/arch/*.pkg.tar.zst

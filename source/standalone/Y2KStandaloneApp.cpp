@@ -643,6 +643,20 @@ public:
         pluginHolder->shouldMuteInput.setValue (false);
         pluginHolder->muteInput.store (false);
 
+       #if JUCE_LINUX
+        // Omarchy and most modern Linux desktops expose PipeWire through the
+        // JACK compatibility layer. Prefer it over raw ALSA so the app can see
+        // the desktop monitor source instead of only physical microphones.
+        for (auto* type : pluginHolder->deviceManager.getAvailableDeviceTypes())
+        {
+            if (type != nullptr && type->getTypeName().equalsIgnoreCase ("JACK"))
+            {
+                pluginHolder->deviceManager.setCurrentAudioDeviceType ("JACK", true);
+                break;
+            }
+        }
+       #endif
+
         // 1.05) 云存档安全网：校验 settings 里的 audioSetup
         //       Auto-Cloud 会把 %APPDATA%\Y2Kmeter\*.settings 从别的机器同步过来，
         //       其中的 audioOutputDeviceName 是**具体设备名**（如「扬声器 (Volt 1)」），

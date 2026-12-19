@@ -1040,6 +1040,14 @@ target_link_libraries(Y2Kmeter PRIVATE ${Y2KM_COMMON_LINK_LIBS})
 target_link_libraries(Y2Kmeter_milkdrop PRIVATE ${Y2KM_COMMON_LINK_LIBS})
 
 if (UNIX AND NOT APPLE)
+  # JUCE's Linux gui_extra module includes gtk/gtk.h directly.  On some
+  # Ubuntu runners the transitive pkg-config include flags are not propagated
+  # to the generated plugin target, so make GTK's include and link flags
+  # explicit here.
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(Y2K_GTK3 REQUIRED IMPORTED_TARGET gtk+-x11-3.0)
+  target_link_libraries(Y2Kmeter PRIVATE PkgConfig::Y2K_GTK3)
+  target_link_libraries(Y2Kmeter_milkdrop PRIVATE PkgConfig::Y2K_GTK3)
   target_link_libraries(Y2Kmeter PRIVATE ${CMAKE_DL_LIBS})
   target_link_libraries(Y2Kmeter_milkdrop PRIVATE ${CMAKE_DL_LIBS})
 endif()

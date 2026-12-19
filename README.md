@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-3.7.1-blue" alt="Version">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey" alt="Platform">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Platform">
   <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="License">
 </p>
 
@@ -16,7 +16,7 @@
 
 ## 概述
 
-**Y2Kmeter** 是一款面向音乐制作人、主播与音频爱好者的开源专业音频分析仪，默认呈现经典的 **Windows 95-XP 像素复古粉色（Pink XP）** 视觉风格，并提供 **6 套深度耦合模块工艺的视觉皮肤**（像素复古 / 千禧金属 / 现代简约 / 玻璃 / 霓虹赛博 / CRT 终端）与**正交背景模式**（正常 / 绿幕抠像 / 真透明）。支持 **VST3、AU 和独立应用（Standalone）** 三种形态，全模块嵌入态与脱离浮动窗口均走统一 OpenGL 渲染管线；Standalone Windows 版原生支持**定向程序音频采集（Application Audio Capture）**。
+**Y2Kmeter** 是一款面向音乐制作人、主播与音频爱好者的开源专业音频分析仪，默认呈现经典的 **Windows 95-XP 像素复古粉色（Pink XP）** 视觉风格，并提供 **6 套深度耦合模块工艺的视觉皮肤**（像素复古 / 千禧金属 / 现代简约 / 玻璃 / 霓虹赛博 / CRT 终端）与**正交背景模式**（正常 / 绿幕抠像 / 真透明）。支持 **VST3、AU 和独立应用（Standalone）** 三种形态，全模块嵌入态与脱离浮动窗口均走统一 OpenGL 渲染管线；Linux Standalone 通过 **PipeWire/JACK（兼容 ALSA）** 获取系统音频。
 
 > 分类：Analyzer / Fx | BundleID：`cn.iisaacbeats.Y2Kmeter` | 开源协议：GPL-3.0
 
@@ -48,7 +48,7 @@
 - **6 套全模块耦合视觉皮肤**：像素复古（Pixel Retro）、千禧金属（Millennium Chrome）、现代简约（Modern Studio）、玻璃（Frosted Glass）、霓虹赛博（Neon Cyber）、CRT 终端（CRT Terminal），配合 12 套预设配色与 OKLCH 调色工作室（Palette Studio）。
 - **正交背景模式（SKIN 二级菜单）**：正常（Normal）/ 绿幕抠像（Green Screen）/ 真透明（Transparent，Windows 采用 DWM 硬件透明合成），切入绿幕或透明时自动继承当前皮肤的全部仪表质感。
 - **场景化布局预设**：涵盖「日常与桌面」「混音与音频分析」「视觉与直播」「全屏指挥台」共 14 套预设 + 4 套 Stick 驻留吸附条；任意模块均可脱离为独立浮动窗口，并与主工作区共享统一 OpenGL 渲染与外观。
-- **Standalone 音频源与系统托盘**：支持麦克风输入、整机系统输出回环（Windows WASAPI Loopback / macOS ScreenCaptureKit），以及 **Windows 10 2004+ 定向程序音频采集**（仅采集指定应用及其子进程声音）；原生支持系统托盘常驻与单实例唤醒（关闭默认最小化到托盘，已脱离的浮动模块不受影响，无浮窗时智能待机暂停音频采集）。
+- **Standalone 音频源与系统托盘**：支持麦克风输入、整机系统输出回环（Windows WASAPI Loopback / macOS ScreenCaptureKit / Linux PipeWire-JACK），以及 **Windows 10 2004+ 定向程序音频采集**（仅采集指定应用及其子进程声音）；原生支持系统托盘常驻与单实例唤醒（关闭默认最小化到托盘，已脱离的浮动模块不受影响，无浮窗时智能待机暂停音频采集）。
 
 ---
 
@@ -76,20 +76,47 @@ Y2Kmeter v2.1.0 起内置完整 **Milkdrop 可视化引擎**：
 | OpenGL | Core Profile 4.1（libprojectM 4） |
 | FFT | `juce::dsp::FFT` |
 | 构建 | CMake ≥ 3.22 |
-| 安装器 | Inno Setup（Windows） |
+| 安装器 | Inno Setup（Windows）/ Arch `PKGBUILD`（Linux） |
 
 ---
 
 ## 构建
 
+### Arch Linux 安装
+
+GitHub Actions 会为 Arch Linux 构建原生包。进入仓库的 **Actions → Arch Linux package**，下载最新的 `y2kmeter-arch-x86_64` artifact，然后安装：
+
+```bash
+sudo pacman -U y2kmeter-3.7.1-1-x86_64.pkg.tar.zst
+```
+
+原生包直接使用系统的 PipeWire/JACK/ALSA 音频栈。程序入口为：
+
+```bash
+Y2Kmeter
+```
+
+本地构建 Arch 包：
+
+```bash
+cd packaging/arch
+makepkg --syncdeps --cleanbuild
+sudo pacman -U y2kmeter-*.pkg.tar.zst
+```
+
+Linux 构建需要 `gtk3`、`jack2`、`alsa-lib`、`mesa`、`curl`、字体库和 X11 运行库。PipeWire 用户应确保系统提供 JACK 兼容层。
+
 ```bash
 # 克隆仓库
-git clone https://github.com/sweetorange1/Y2Kmeter.git
-cd Y2Kmeter
+git clone https://github.com/YimuQrrr/Y2Kmeter_Linux.git
+cd Y2Kmeter_Linux
 
 # CMake 配置 & 构建（Release）
-cmake -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
-cmake --build cmake-build-release --config Release
+cmake -S . -B build/linux -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DY2K_ENABLE_LTO=OFF \
+  -DY2K_PGO_MODE=OFF
+cmake --build build/linux --target Y2Kmeter_Standalone --parallel
 ``` 
 
 **Windows 用户**：构建前请将 `third_party/projectm/bin/projectM-4.dll` 和 `glew32.dll` 放置到可执行文件同目录（CMake Post-build 脚本会自动处理）。

@@ -104,7 +104,7 @@ makepkg --syncdeps --cleanbuild
 sudo pacman -U y2kmeter-*.pkg.tar.zst
 ```
 
-Linux 构建需要 `gtk3`、`pipewire-jack`、`alsa-lib`、`mesa`、`curl`、字体库和 X11 运行库。程序通过 `pw-jack` 接入 PipeWire。
+Linux 构建需要 `gtk3`、`pipewire-jack`、`libprojectm`、`alsa-lib`、`mesa`、`curl`、字体库和 X11 运行库。程序通过 `pw-jack` 接入 PipeWire，Milkdrop 使用系统 `libprojectm`。
 
 ```bash
 # 克隆仓库

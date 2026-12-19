@@ -498,7 +498,7 @@ void Api::loadLibrary()
     auto so = locateProjectMSo();
     if (! so.existsAsFile())
     {
-        errorMessage = "Cannot find libprojectM-4.so. Install projectM 4 or place it next to the AppImage executable.";
+        errorMessage = "Cannot find libprojectM-4.so. Install the projectM 4 runtime to enable Milkdrop.";
         return;
     }
     moduleHandle = ::dlopen (so.getFullPathName().toRawUTF8(), RTLD_NOW | RTLD_LOCAL);

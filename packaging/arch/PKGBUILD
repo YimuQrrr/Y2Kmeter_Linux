@@ -7,7 +7,7 @@ url='https://github.com/YimuQrrr/Y2Kmeter_Linux'
 license=('GPL3')
 depends=(
   'alsa-lib' 'curl' 'freetype2' 'fontconfig' 'mesa' 'libglvnd'
-  'gtk3' 'pipewire-jack' 'libx11' 'libxcomposite' 'libxcursor' 'libxext'
+  'gtk3' 'pipewire-jack' 'libprojectm' 'libx11' 'libxcomposite' 'libxcursor' 'libxext'
   'libxinerama' 'libxrandr'
 )
 makedepends=('cmake' 'ninja' 'pkgconf' 'git')

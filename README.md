@@ -104,7 +104,7 @@ makepkg --syncdeps --cleanbuild
 sudo pacman -U y2kmeter-*.pkg.tar.zst
 ```
 
-Linux 构建需要 `gtk3`、`jack2`、`alsa-lib`、`mesa`、`curl`、字体库和 X11 运行库。PipeWire 用户应确保系统提供 JACK 兼容层。
+Linux 构建需要 `gtk3`、`pipewire-jack`、`alsa-lib`、`mesa`、`curl`、字体库和 X11 运行库。程序通过 `pw-jack` 接入 PipeWire。
 
 ```bash
 # 克隆仓库

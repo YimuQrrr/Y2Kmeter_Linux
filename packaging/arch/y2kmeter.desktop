@@ -2,7 +2,7 @@
 Type=Application
 Name=Y2Kmeter
 Comment=Y2K themed real-time audio meter and visualizer
-Exec=Y2Kmeter
+Exec=pw-jack Y2Kmeter
 Icon=y2kmeter
 Categories=AudioVideo;Audio;Visualization;
 Terminal=false

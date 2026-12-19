@@ -20,7 +20,7 @@ jobs:
       - name: Build package
         run: |
           pacman -Syu --noconfirm --needed \
-            alsa-lib curl freetype2 fontconfig mesa libglvnd gtk3 jack2 \
+            alsa-lib curl freetype2 fontconfig mesa libglvnd gtk3 pipewire-jack \
             libx11 libxcomposite libxcursor libxext libxinerama libxrandr \
             cmake ninja pkgconf git
           useradd -m builder
